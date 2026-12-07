@@ -14,7 +14,8 @@
 - **Tanpa API dan tanpa backend:** semua data (paket, harga, frame, filter) adalah data dummy statis di kode.
   Pembayaran dan cetak disimulasikan dan selalu berhasil.
 - **Perangkat booth final belum ditentukan**, jadi prototipe dibuat sebagai web agar bisa dicoba di laptop maupun tablet.
-- **Tim dan jadwal:** solo developer. Tenggat belum ditentukan.
+- **Tim dan jadwal:** solo developer. Tenggat prototipe **Rabu, 9 Desember 2026**. Urutan prioritas: alur happy path
+  9 layar, lalu E-01 (kamera), E-03 (refresh), E-02 (Waktu Foto habis), terakhir menu demo.
 - **Prinsip yang memandu:** seluruh logika berjalan di browser, data dummy terpusat di satu tempat agar mudah diganti
   dengan API nanti, dan tidak ada data customer yang tertinggal setelah sesi selesai.
 
@@ -31,6 +32,7 @@ Versi di bawah adalah versi stabil terbaru di npm per 07-12-2026. Versi dikunci 
 | Kamera | `navigator.mediaDevices.getUserMedia` (API browser) | n/a | Webcam asli tanpa library tambahan |
 | Komposisi foto | HTML Canvas (API browser) | n/a | Menggabungkan foto, frame, dan filter menjadi satu gambar |
 | QR code | `qrcode.react` | 4.x | Menampilkan QR berisi URL dummy |
+| Animasi | `motion` (`motion/react`) + `tw-animate-css` | motion 15.x | `motion` untuk gerak yang butuh state dan urutan (countdown, shutter, cetak); `tw-animate-css` untuk efek CSS sederhana. Lihat §5a |
 | State sesi | React Context + `sessionStorage` | n/a | Lihat §6 |
 | Hosting | Vercel | n/a | Bisa dibagikan lewat link; HTTPS bawaan (wajib untuk akses webcam) |
 
@@ -105,6 +107,8 @@ flowchart TB
     PG["app/ (halaman per langkah)"] --> CMP["components/ (UI, shadcn)"]
     PG --> HK["hooks/ (useCamera, useSessionTimer, useCountdown)"]
     PG --> SES["session/ (Context + persist ke sessionStorage)"]
+    PG --> MO["components/motion/ (varian dan token gerak)"]
+    CMP --> MO
     HK --> LIB["lib/ (compose canvas, hitung harga)"]
     SES --> DT["data/ (dummy: paket, frame, filter)"]
     LIB --> DT
@@ -113,10 +117,11 @@ flowchart TB
 | Lapisan | Boleh | **Tidak boleh** |
 |---|---|---|
 | `app/` halaman | Menyusun UI satu langkah, membaca dan mengubah sesi, navigasi | Menghitung harga atau mengolah canvas langsung |
-| `components/` | Tampilan dan interaksi UI | Mengakses sessionStorage atau data dummy langsung |
+| `components/` | Tampilan, interaksi UI, dan animasi | Mengakses sessionStorage atau data dummy langsung |
+| `components/motion/` | Satu-satunya tempat varian, durasi, dan easing gerak didefinisikan | Logika sesi atau navigasi |
 | `hooks/` | Mengelola kamera, timer, dan countdown | Navigasi antarhalaman |
-| `session/` | Satu-satunya tempat yang membaca dan menulis `sessionStorage` | Logika tampilan |
-| `lib/` | Fungsi murni: hitung total harga, gabungkan foto + frame + filter | Bergantung pada React |
+| `session/` | Satu-satunya tempat yang membaca dan menulis `sessionStorage` | Logika tampilan, mengimpor `motion` |
+| `lib/` | Fungsi murni: hitung total harga, gabungkan foto + frame + filter | Bergantung pada React atau `motion` |
 | `data/` | Data dummy statis yang ditandai jelas sebagai placeholder | Logika apa pun |
 
 **Alasan:** saat prototipe naik ke versi produksi, hanya `data/` (diganti panggilan API) dan sebagian `session/`
@@ -128,6 +133,7 @@ yang perlu berubah. Fungsi di `lib/` bisa dites unit tanpa browser.
 photobooth/
 ├── src/
 │   ├── app/
+│   │   ├── template.tsx      # transisi masuk antar halaman (motion)
 │   │   ├── page.tsx          # START (US-01)
 │   │   ├── paket/            # US-02
 │   │   ├── bayar/            # US-03 (simulasi)
@@ -138,7 +144,8 @@ photobooth/
 │   │   ├── cetak/            # US-08 (simulasi)
 │   │   └── selesai/          # US-09 (QR dummy)
 │   ├── components/
-│   │   └── ui/               # komponen shadcn
+│   │   ├── ui/               # komponen shadcn
+│   │   └── motion/           # varian dan token gerak (durasi, easing)
 │   ├── hooks/                # useCamera, useSessionTimer, useCountdown
 │   ├── session/              # SessionProvider, tipe sesi, persist
 │   ├── lib/                  # pricing.ts, compose.ts
@@ -194,12 +201,36 @@ sequenceDiagram
 **Jalur gagal:** jika izin webcam ditolak atau webcam tidak ditemukan (AC-06.4), halaman menampilkan pesan error,
 tombol **"Coba lagi"**, dan teks **"Hubungi operator"**. Proses foto berhenti sampai kamera tersedia.
 
-### Aturan timer sesi
+### Aturan Waktu Foto
 
-- Durasi timer berasal dari **paket yang dipilih** (nilai placeholder di `data/packages.ts`).
+Istilah mengikuti [GLOSSARY.md](../GLOSSARY.md): **Sesi** = satu kunjungan customer dari START sampai Selesai;
+**Waktu Foto** = jatah waktu dari Paket untuk mengambil dan mengulang foto.
+
+- Durasi Waktu Foto berasal dari **Paket yang dipilih** (nilai placeholder di `data/packages.ts`).
+- Waktu Foto **mulai berjalan saat customer masuk `/foto`**, tidak sejak pembayaran, agar memilih frame dan filter
+  tidak memakan waktu. Timer tampil di header hanya pada langkah Foto dan Preview.
 - Selama waktu masih ada, customer bebas mengulang foto di layar preview.
 - Saat waktu habis: slot yang sudah terisi memakai foto terakhirnya, slot yang masih kosong difoto otomatis,
   lalu alur lanjut ke cetak.
+
+### Idle timeout
+
+- **Paket** (sebelum bayar): tanpa sentuhan selama 60 detik, Sesi dihapus dan layar kembali ke START.
+- **Selesai**: kembali ke START otomatis setelah 30 detik (design.md S-09), dan Sesi dihapus.
+- Langkah setelah bayar **tidak** punya idle timeout, agar customer yang sudah membayar tidak kehilangan Sesinya.
+
+### Kamera dan foto contoh
+
+- Jalur utama memakai webcam sungguhan (`useCamera`).
+- Jika webcam tidak ada atau izin ditolak, layar E-01 muncul dengan "Coba Lagi", "Hubungi operator", dan tombol
+  demo **"Pakai foto contoh"** yang mengisi Slot dengan gambar placeholder, agar alur tetap bisa diselesaikan saat demo.
+
+### Navigasi dan menu demo
+
+- Alur customer **linear dan terjaga**: hanya Kembali/Lanjut. Halaman yang dibuka tanpa pilihan sebelumnya
+  dialihkan ke langkah pertama yang belum diisi.
+- **Menu demo tersembunyi** (tombol kecil di pojok) untuk lompat ke layar mana pun dengan data dummy default,
+  termasuk state E-01 s.d. E-03. Menu ini hanya untuk review dan demo, bukan bagian alur customer.
 
 ### Simulasi pembayaran dan cetak
 
@@ -207,6 +238,41 @@ tombol **"Coba lagi"**, dan teks **"Hubungi operator"**. Proses foto berhenti sa
   jeda singkat.
 - `/cetak` menampilkan status pencetakan sesuai jumlah lembar, lalu otomatis **berhasil**.
 - Jalur gagal pembayaran (AC-03.4) dan printer (AC-08.4) **tidak disimulasikan** di prototipe ini.
+
+---
+
+## 5a. Animasi dan Gerak
+
+**Library:** `motion` (`motion/react`) untuk gerak yang butuh state, urutan, atau orkestrasi. `tw-animate-css` dan
+transition Tailwind untuk efek CSS sederhana (hover, press, fade kecil).
+
+**Karakter gerak** (mengikuti mood "maison" di [design.md](./design.md)): tenang dan redam. Durasi 200–400 ms,
+easing ease-out `[0.22, 1, 0.36, 1]`, **tanpa bounce atau overshoot**, tanpa gerak berulang yang mengganggu.
+Satu-satunya momen dramatis: countdown dan shutter di layar Foto. Token durasi dan easing dicatat di design.md
+dan diimplementasikan sekali di `components/motion/`.
+
+**Momen yang dianimasikan** (prioritas saat waktu sempit: 5, 1, 7, 4):
+
+| # | Momen | Gerak |
+|---|---|---|
+| 1 | Masuk halaman langkah | Fade + geser 8–12 px, via `app/template.tsx` |
+| 2 | Pilih kartu (paket, frame, metode bayar) | Border double-rule dan tag "TERPILIH" muncul halus |
+| 3 | Total harga berubah | Angka bergulir saat stepper Cetakan Tambahan diklik |
+| 4 | Bayar | QR, lalu status menunggu, lalu ikon ceklis "Berhasil" tergambar |
+| 5 | Foto | Angka 3-2-1 membesar lalu memudar; kilatan putih shutter; thumbnail jatuh ke slot strip |
+| 6 | Preview | Hasil Akhir muncul seperti foto diletakkan di meja |
+| 7 | Cetak | Hasil Akhir keluar perlahan dari slot printer; progress bar |
+| 8 | START | Kolase photo strip melayang sangat pelan |
+| 9 | Dialog error / Waktu Foto habis | Overlay fade, panel naik sedikit |
+
+**Transisi halaman:** hanya animasi **masuk** lewat `app/template.tsx`. Animasi keluar antarhalaman tidak didukung
+rapi oleh App Router, jadi sengaja tidak dipakai.
+
+**Reduced motion:** aplikasi dibungkus `MotionConfig reducedMotion="user"`. Jika `prefers-reduced-motion` aktif,
+gerak diganti fade instan; angka countdown tetap terlihat.
+
+**Aturan:** `motion` hanya diimpor di `app/` dan `components/`. Varian dan token tidak boleh ditulis ulang di
+halaman; selalu ambil dari `components/motion/`.
 
 ---
 
@@ -272,7 +338,7 @@ ditimbang serius, dan alasannya sudah cukup di §2.
 
 ## 10. Pertanyaan Terbuka
 
-1. **Kapan timer sesi mulai berjalan?** Sejak pembayaran berhasil, sejak masuk halaman foto, atau sejak jepretan pertama?
-2. **Tenggat prototipe** dan jam kerja per minggu.
-3. **Status penguasaan teknologi** (tabel di §2).
-4. Apakah ada batas waktu idle (customer meninggalkan booth di tengah sesi) yang mengembalikan layar ke START?
+1. **Status penguasaan teknologi** (tabel di §2).
+
+Sudah terjawab (07-12-2026): Waktu Foto mulai saat masuk `/foto` (§5); tenggat 9 Desember 2026 (§1);
+idle timeout hanya di Paket dan Selesai (§5); animasi dengan `motion` (§5a).

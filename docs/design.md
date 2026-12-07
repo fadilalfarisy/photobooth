@@ -95,6 +95,11 @@ Kiosk text is read from ~60–80 cm away: **never below 16 px**; body 20 px.
   may separate the title from content. Max one ornament per screen.
 - **Photos & frames:** shown with a thin cream mat and a soft shadow, like a printed photograph on a table.
 - **Icons:** thin line icons (1.5 px stroke): `burgundy` on cream, `cream` on wine. No filled or colourful icons.
+- **Motion:** calm and damped, like turning a page of an album. Durations `fast` 200 ms (press, select),
+  `base` 300 ms (enter, status change), `slow` 400 ms (photo placed, dialog). Easing ease-out
+  `cubic-bezier(0.22, 1, 0.36, 1)`. No bounce, no overshoot, no looping motion except the very slow START collage.
+  The only dramatic moment is the countdown and shutter flash on the capture screen. Respect `prefers-reduced-motion`.
+  Moments and implementation: [ARCHITECTURE.md §5a](./ARCHITECTURE.md).
 
 ---
 
