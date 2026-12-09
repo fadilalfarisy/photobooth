@@ -1,10 +1,18 @@
 "use client";
 
-import { Settings2, X } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { Settings2 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { dialogPanel, overlay } from "@/components/motion";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { getFrame, getPackage } from "@/data";
 import { makeSamplePhoto } from "@/lib/sample-photo";
 import { useSession, type SessionChoices } from "@/session";
@@ -32,14 +40,13 @@ const JUMPS: Jump[] = [
   { id: "S-02", name: "Pilih Paket", route: "/paket", upto: "none" },
   { id: "S-03", name: "Pembayaran", route: "/bayar", upto: "package" },
   { id: "S-04", name: "Pilih Frame", route: "/frame", upto: "paid" },
-  { id: "S-05", name: "Pilih Filter", route: "/filter", upto: "frame" },
   { id: "S-06", name: "Ambil Foto", route: "/foto", upto: "shooting" },
-  { id: "S-07", name: "Preview", route: "/preview", upto: "photos" },
+  { id: "S-07", name: "Edit (Filter & Frame)", route: "/edit", upto: "photos" },
   { id: "S-08", name: "Mencetak", route: "/cetak", upto: "photos" },
   { id: "S-09", name: "Selesai & QR", route: "/selesai", upto: "printed" },
   { id: "E-01", name: "Kamera tidak terdeteksi", route: "/foto", upto: "shooting", cameraFail: true },
   { id: "E-02", name: "Waktu Foto habis di Foto", route: "/foto", upto: "shooting", secondsLeft: 3 },
-  { id: "E-02b", name: "Waktu Foto habis di Preview", route: "/preview", upto: "photos", secondsLeft: 3 },
+  { id: "E-02b", name: "Waktu Foto habis di Edit", route: "/edit", upto: "photos", secondsLeft: 3 },
   { id: "E-03", name: "Foto hilang setelah refresh", route: "/foto", upto: "shooting", dropPhotos: true },
 ];
 
@@ -91,66 +98,37 @@ export function DemoMenu() {
   }
 
   return (
-    <>
-      <button
-        type="button"
-        aria-label="Menu demo"
-        onClick={() => setOpen(true)}
-        className="fixed top-1 left-1 z-40 flex size-11 items-center justify-center rounded-sm text-mocha/40 transition-colors hover:text-mocha focus-visible:text-mocha"
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Menu demo"
+            className="fixed top-1 left-1 z-40 opacity-40 hover:opacity-100 focus-visible:opacity-100"
+          />
+        }
       >
-        <Settings2 className="size-5" strokeWidth={1.5} />
-      </button>
-
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            className="fixed inset-0 z-[60] flex items-start justify-start bg-espresso/40 p-4"
-            variants={overlay}
-            initial="hidden"
-            animate="shown"
-            exit="hidden"
-            onClick={() => setOpen(false)}
-          >
-            <motion.div
-              role="dialog"
-              aria-label="Menu demo"
-              variants={dialogPanel}
-              initial="hidden"
-              animate="shown"
-              exit="hidden"
-              onClick={(e) => e.stopPropagation()}
-              className="light w-[380px] rounded-lg bg-cream p-5 text-espresso shadow-soft"
-            >
-              <div className="mb-3 flex items-center justify-between">
-                <p className="type-overline text-mocha">Menu demo</p>
-                <button
-                  type="button"
-                  aria-label="Tutup menu demo"
-                  onClick={() => setOpen(false)}
-                  className="flex size-11 items-center justify-center rounded-sm text-burgundy"
-                >
-                  <X className="size-5" strokeWidth={1.5} />
-                </button>
-              </div>
-              <ul className="grid gap-1">
-                {JUMPS.map((j) => (
-                  <li key={j.id}>
-                    <button
-                      type="button"
-                      onClick={() => jump(j)}
-                      className="flex min-h-11 w-full items-baseline gap-3 rounded-sm px-2 py-1.5 text-left text-[16px] hover:bg-linen"
-                    >
-                      <span className="w-11 font-semibold text-burgundy tabular-nums">{j.id}</span>
-                      <span>{j.name}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-3 text-[16px] text-mocha">Mengisi data contoh dan menghapus Sesi yang sedang berjalan.</p>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+        <Settings2 />
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-sm">
+        <DialogHeader>
+          <DialogTitle>Menu demo</DialogTitle>
+          <DialogDescription>Mengisi data contoh dan menghapus Sesi yang sedang berjalan.</DialogDescription>
+        </DialogHeader>
+        <ul className="flex flex-col gap-1">
+          {JUMPS.map((j) => (
+            <li key={j.id}>
+              <Button variant="ghost" className="w-full justify-start" onClick={() => jump(j)}>
+                <Badge variant="outline" className="w-12 tabular-nums">
+                  {j.id}
+                </Badge>
+                {j.name}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      </DialogContent>
+    </Dialog>
   );
 }

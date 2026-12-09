@@ -1,4 +1,4 @@
-// Satu-satunya tempat durasi, easing, dan varian gerak (ARCHITECTURE §5a, design.md §4 "Motion").
+// Satu-satunya tempat durasi, easing, dan varian gerak (ARCHITECTURE §5a).
 // Karakter: tenang dan redam, seperti membalik halaman album. Tanpa bounce, tanpa overshoot.
 import type { Transition, Variants } from "motion/react";
 
@@ -16,11 +16,7 @@ export const transition = {
   slow: { duration: duration.slow, ease: EASE_OUT },
 } satisfies Record<string, Transition>;
 
-/** #1 Masuk halaman langkah: fade + geser 10px. */
-export const pageEnter: Variants = {
-  hidden: { opacity: 0, y: 10 },
-  shown: { opacity: 1, y: 0, transition: transition.slow },
-};
+/** #1 Transisi antar halaman memakai View Transitions: lihat components/page-transition.tsx. */
 
 /** #2 Tag "TERPILIH" muncul halus. */
 export const tagReveal: Variants = {
@@ -106,8 +102,8 @@ export const lateHint: Variants = {
 };
 
 /**
- * #8 START: kolase photo strip melayang sangat pelan. Satu-satunya gerak berulang yang diizinkan
- * (design.md §4); siklusnya 14 dtk ke atas supaya tidak mengganggu.
+ * #8 START: kolase photo strip melayang sangat pelan. Siklusnya 14 dtk ke atas
+ * supaya tidak mengganggu.
  */
 export function slowFloat({ rotate, drift, index, delay }: { rotate: number; drift: number; index: number; delay: number }): Variants {
   return {

@@ -1,12 +1,12 @@
 // Foto contoh untuk demo saat kamera tidak tersedia (ARCHITECTURE §5 "Kamera dan foto contoh").
 // Gambar placeholder: siluet sederhana di latar bergradasi. Butuh DOM (jalankan di browser saja).
 
-// Hanya warna palet design.md §2: cream, linen, line, rose (latar) dan mocha (siluet).
+// Latar abu-abu netral, siluet abu-abu gelap.
 const BACKDROPS = [
-  ["#F6F3E4", "#C9A9A6"],
-  ["#EDE6D3", "#D8CCBA"],
-  ["#EDE6D3", "#C9A9A6"],
-  ["#F6F3E4", "#D8CCBA"],
+  ["#FAFAFA", "#D4D4D4"],
+  ["#F5F5F5", "#E5E5E5"],
+  ["#F5F5F5", "#D4D4D4"],
+  ["#FAFAFA", "#E5E5E5"],
 ] as const;
 
 /** Satu foto contoh 1280×960; `variant` mengubah latar dan posisi siluet agar tiap Slot berbeda. */
@@ -27,7 +27,7 @@ export function makeSamplePhoto(variant: number): string {
   ctx.fillRect(0, 0, w, h);
 
   const cx = w * (0.42 + 0.08 * (variant % 3));
-  ctx.fillStyle = "#6E5A55";
+  ctx.fillStyle = "#737373";
   // bahu
   ctx.beginPath();
   ctx.ellipse(cx, h * 1.02, w * 0.26, h * 0.36, 0, Math.PI, 0);

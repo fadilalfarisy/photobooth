@@ -17,13 +17,13 @@ describe("guardRoute", () => {
   });
 
   it("sends a customer with no Paket to Paket, the first unfilled step", () => {
-    expect(guardRoute("/filter", fresh)).toEqual({ to: "/paket" });
+    expect(guardRoute("/foto", fresh)).toEqual({ to: "/paket" });
   });
 });
 
 describe("guardRoute without photos", () => {
-  it("sends /preview back to Foto when photos are missing, e.g. after a refresh (E-03)", () => {
-    expect(guardRoute("/preview", readyToShoot)).toEqual({ to: "/foto" });
+  it("sends /edit back to Foto when photos are missing, e.g. after a refresh (E-03)", () => {
+    expect(guardRoute("/edit", readyToShoot)).toEqual({ to: "/foto" });
   });
 
   it("sends /cetak back to Foto too, so nothing prints without a Hasil Akhir", () => {

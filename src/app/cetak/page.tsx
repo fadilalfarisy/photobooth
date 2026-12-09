@@ -4,10 +4,11 @@ import { Printer } from "lucide-react";
 import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { printEmerge, progressFill } from "@/components/motion";
+import { printEmerge } from "@/components/motion";
 import { SimulationBadge } from "@/components/simulation-badge";
-import { StatusPanel } from "@/components/status-panel";
 import { StepShell } from "@/components/step-shell";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import { getFilter, getFrame } from "@/data";
 import { useComposite } from "@/hooks/use-composite";
 import { useSession } from "@/session";
@@ -27,7 +28,7 @@ export default function CetakPage() {
   /** Lembar yang sudah keluar. */
   const [printed, setPrinted] = useState(0);
 
-  // Dari E-02 di /foto, alur melewati Preview, jadi Hasil Akhir mungkin belum disusun.
+  // Hasil Akhir disusun di sini dari pilihan Filter dan Frame terakhir di Edit (atau langsung dari E-02 di /foto).
   useComposite({ frame, photos, filterCss, composite, onComposed: setComposite });
 
   // Simulasi: satu lembar keluar tiap SHEET_MS, selalu berhasil.
@@ -48,33 +49,26 @@ export default function CetakPage() {
   const sheet = Math.min(printed + 1, total);
 
   return (
-    <StepShell step="Cetak">
+    <StepShell>
       <div className="grid flex-1 items-center gap-16 landscape:grid-cols-12">
         <div className="flex flex-col items-center landscape:col-span-6">
-          <StatusPanel
-            icon={<Printer strokeWidth={1.5} />}
-            title={done ? "Selesai Dicetak" : "Sedang Mencetak"}
-            body={done ? `${total} lembar siap diambil di bawah.` : `Lembar ${sheet} dari ${total}`}
-            className="w-full max-w-[420px]"
-          >
-            <div
-              className="mt-8 h-1 w-full overflow-hidden rounded-full bg-line"
-              role="progressbar"
-              aria-label="Kemajuan cetak"
-              aria-valuemin={0}
-              aria-valuemax={total}
-              aria-valuenow={printed}
-            >
-              <motion.div
-                className="h-full bg-burgundy"
-                initial={{ width: 0 }}
-                animate={{ width: `${(printed / total) * 100}%`, transition: progressFill }}
-              />
-            </div>
-            <div className="mt-6">
+          <Card role="status" className="w-full max-w-md">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-2xl">
+                <Printer className="size-6" aria-hidden />
+                {done ? "Selesai Dicetak" : "Sedang Mencetak"}
+              </CardTitle>
+              <CardDescription>
+                {done ? `${total} lembar siap diambil di bawah.` : `Lembar ${sheet} dari ${total}`}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Progress value={(printed / total) * 100} aria-label="Kemajuan cetak" />
+            </CardContent>
+            <CardFooter>
               <SimulationBadge />
-            </div>
-          </StatusPanel>
+            </CardFooter>
+          </Card>
         </div>
 
         <div className="flex justify-center landscape:col-span-6">
@@ -97,14 +91,12 @@ function PrintSlot({
 }) {
   return (
     <div className="flex w-full max-w-[400px] flex-col items-center">
-      <div aria-hidden className="relative z-10 h-4 w-full rounded-sm bg-espresso shadow-soft">
-        <div className="absolute inset-x-6 top-1/2 h-px -translate-y-1/2 bg-mocha" />
-      </div>
+      <div aria-hidden className="relative z-10 h-4 w-full rounded-sm bg-primary shadow-sm" />
       <div className="h-[520px] w-[86%] overflow-hidden">
         {composite && (
           <motion.div
             key={sheetKey}
-            className="photo-mat mx-auto p-2"
+            className="mx-auto border bg-background p-2 shadow-sm"
             style={{ height: "100%", aspectRatio: aspect, maxWidth: "100%" }}
             variants={printEmerge(sheetKey === "done" ? 0 : SHEET_MS / 1000 - 0.3)}
             initial="hidden"

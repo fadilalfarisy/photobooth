@@ -7,13 +7,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default:
-          "bg-primary text-primary-foreground hover:bg-primary/90 active:bg-wine dark:active:bg-rose disabled:bg-line disabled:text-mocha disabled:opacity-100 dark:disabled:bg-rose/30 dark:disabled:text-rose",
-        // Tombol sekunder design.md §6: transparan, garis 1px dan teks warna primary.
-        quiet:
-          "border-primary bg-transparent text-primary hover:bg-primary/5 active:bg-primary/10",
-        // Tombol teks untuk aksi prioritas rendah ("Hubungi operator", "Ulangi").
-        text: "h-auto px-1 text-primary underline decoration-1 underline-offset-[6px] hover:decoration-2",
+        default: "bg-primary text-primary-foreground hover:bg-primary/80",
         outline:
           "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
         secondary:
@@ -36,10 +30,6 @@ const buttonVariants = cva(
         "icon-sm":
           "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
         "icon-lg": "size-9",
-        // Ukuran kiosk: tombol utama 72px, radius 4px (design.md §5–6).
-        kiosk: "h-[72px] gap-3 rounded-sm px-10 text-[20px] font-semibold tracking-[0.02em] [&_svg:not([class*='size-'])]:size-6",
-        "kiosk-icon": "size-16 rounded-sm [&_svg:not([class*='size-'])]:size-6",
-        inline: "gap-2 text-[20px] font-normal [&_svg:not([class*='size-'])]:size-5",
       },
     },
     defaultVariants: {

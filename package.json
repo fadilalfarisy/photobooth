@@ -6,6 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "frames": "node scripts/generate-frames.mjs",
+    "kiosk": "powershell -ExecutionPolicy Bypass -File scripts/kiosk.ps1",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run"

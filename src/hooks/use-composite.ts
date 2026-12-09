@@ -7,7 +7,7 @@ import { isComplete } from "@/lib/slots";
 
 /**
  * Menyusun Hasil Akhir (foto + Frame + Filter) bila semua Slot terisi dan belum ada hasil.
- * Hasil disimpan lewat `onComposed` (memori Sesi), sehingga Preview dan Cetak memakai gambar yang sama.
+ * Hasil disimpan lewat `onComposed` (memori Sesi), sehingga Cetak memakai gambar yang sama dengan pilihan terakhir di Edit.
  */
 export function useComposite({
   frame,

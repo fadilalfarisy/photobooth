@@ -11,14 +11,23 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-/** Gambar `img` mengisi penuh `slot` (object-fit: cover), dipotong di tengah. */
+/** Lebihan beberapa piksel di tepi Slot agar tidak ada celah antialias di bawah tepi lubang frame. */
+const BLEED = 3;
+
+/** Gambar `img` mengisi penuh `slot` (object-fit: cover), dipotong di tengah, diputar bila Slot miring. */
 function drawCover(ctx: CanvasRenderingContext2D, img: HTMLImageElement, slot: FrameSlot) {
-  const scale = Math.max(slot.width / img.width, slot.height / img.height);
-  const sw = slot.width / scale;
-  const sh = slot.height / scale;
+  const w = slot.width + BLEED * 2;
+  const h = slot.height + BLEED * 2;
+  const scale = Math.max(w / img.width, h / img.height);
+  const sw = w / scale;
+  const sh = h / scale;
   const sx = (img.width - sw) / 2;
   const sy = (img.height - sh) / 2;
-  ctx.drawImage(img, sx, sy, sw, sh, slot.x, slot.y, slot.width, slot.height);
+  ctx.save();
+  ctx.translate(slot.x + slot.width / 2, slot.y + slot.height / 2);
+  ctx.rotate(((slot.rotation ?? 0) * Math.PI) / 180);
+  ctx.drawImage(img, sx, sy, sw, sh, -w / 2, -h / 2, w, h);
+  ctx.restore();
 }
 
 export type ComposeInput = {
@@ -44,7 +53,7 @@ export async function composePhotos({
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas 2D tidak tersedia");
 
-  ctx.fillStyle = "#F6F3E4"; // cream: kertas di bawah Slot
+  ctx.fillStyle = "#FFFFFF"; // kertas putih di bawah Slot
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   const [frameImg, ...photoImgs] = await Promise.all([

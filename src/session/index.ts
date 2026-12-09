@@ -1,2 +1,2 @@
 export { SessionProvider, useSession } from "./session-provider";
-export type { PaymentMethod, SessionChoices } from "./types";
+export type { SessionChoices } from "./types";

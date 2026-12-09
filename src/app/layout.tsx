@@ -1,20 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Lora, Onest } from "next/font/google";
+import { Instrument_Serif, Inter_Tight } from "next/font/google";
+import { KioskFullscreen } from "@/components/kiosk-fullscreen";
 import { MotionProvider } from "@/components/motion";
+import { cn } from "@/lib/utils";
 import { SessionProvider } from "@/session";
 import { DemoMenu } from "./_demo/demo-menu";
 import "./globals.css";
 
-const lora = Lora({
-  variable: "--font-lora",
+// Instrument Serif untuk judul (hanya ada ketebalan 400), Inter Tight untuk paragraf dan UI.
+const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
+  weight: "400",
   style: ["normal", "italic"],
+  variable: "--font-instrument-serif",
 });
-
-const onest = Onest({
-  variable: "--font-onest",
-  subsets: ["latin"],
-});
+const interTight = Inter_Tight({ subsets: ["latin"], variable: "--font-inter-tight" });
 
 export const metadata: Metadata = {
   title: "Photobooth",
@@ -27,17 +27,17 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  themeColor: "#30050E",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="id" className={`${lora.variable} ${onest.variable} h-full antialiased`}>
+    <html lang="id" className={cn("h-full font-sans antialiased", instrumentSerif.variable, interTight.variable)}>
       <body className="flex min-h-full flex-col">
         <SessionProvider>
           <MotionProvider>
             {children}
             <DemoMenu />
+            <KioskFullscreen />
           </MotionProvider>
         </SessionProvider>
       </body>

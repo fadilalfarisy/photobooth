@@ -14,13 +14,25 @@ npm run typecheck
 npm test           # vitest: harga, Slot, guard alur
 ```
 
+### Layar penuh / kiosk
+
+- **Mode kiosk (disarankan untuk mesin booth):** jalankan server, lalu
+  `npm run kiosk` (atau `powershell -ExecutionPolicy Bypass -File scripts/kiosk.ps1 -Url <url>`).
+  Chrome/Edge terbuka layar penuh tanpa bilah alamat dan tidak bisa keluar dengan Esc. Keluar: Alt+F4.
+  Skrip membuka URL dengan `?kiosk=1`; hanya dengan tanda itu `KioskFullscreen` aktif (masuk layar penuh
+  lagi di sentuhan berikutnya bila sempat keluar).
+- **`npm run dev` / browser biasa:** bukan mode kiosk. Halaman berjalan seperti web biasa, tanpa layar penuh
+  otomatis.
+- **Pasang sebagai aplikasi:** `manifest.ts` memakai `display: "fullscreen"`, jadi aplikasi yang dipasang
+  dari menu browser terbuka layar penuh.
+
 Menu demo tersembunyi ada di pojok kiri atas (ikon kecil): lompat ke S-01 s.d. S-09 dan memicu E-01 s.d. E-03.
 
 ## Struktur
 
 | Folder | Isi |
 |---|---|
-| `src/app/` | Satu route per langkah: `/` → `/paket` → `/bayar` → `/frame` → `/filter` → `/foto` → `/preview` → `/cetak` → `/selesai` |
+| `src/app/` | Satu route per langkah: `/` → `/paket` → `/bayar` → `/frame` → `/foto` → `/edit` → `/cetak` → `/selesai` |
 | `src/app/_flow/`, `_demo/` | Guard alur, dialog Waktu Habis, menu demo |
 | `src/components/` | UI. `ui/` berisi komponen shadcn (`npx shadcn@latest add <nama>`); `motion/` token dan varian gerak |
 | `src/hooks/` | `useCamera`, `useCountdown`, `useSessionTimer`, `useIdleTimeout`, `useComposite` |

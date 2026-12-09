@@ -10,6 +10,7 @@ export function FramePreview({
   photos = [],
   filterCss = "none",
   renderEmpty,
+  renderOverlay,
   className,
 }: {
   frame: Frame;
@@ -17,9 +18,10 @@ export function FramePreview({
   filterCss?: string;
   /** Isi Slot kosong. Default: nomor Slot dalam garis putus-putus. */
   renderEmpty?: (index: number) => React.ReactNode;
+  /** Lapisan di atas foto tiap Slot, mis. tombol Ulangi di layar Edit. */
+  renderOverlay?: (index: number) => React.ReactNode;
   className?: string;
 }) {
-  const onBurgundy = frame.paper === "burgundy";
   return (
     <div
       className={cn("relative overflow-hidden", className)}
@@ -30,15 +32,13 @@ export function FramePreview({
         return (
           <div
             key={i}
-            className={cn(
-              "absolute flex items-center justify-center overflow-hidden",
-              onBurgundy ? "bg-wine" : "bg-linen",
-            )}
+            className="absolute flex items-center justify-center overflow-hidden bg-muted"
             style={{
               left: `${(slot.x / frame.width) * 100}%`,
               top: `${(slot.y / frame.height) * 100}%`,
               width: `${(slot.width / frame.width) * 100}%`,
               height: `${(slot.height / frame.height) * 100}%`,
+              transform: slot.rotation ? `rotate(${slot.rotation}deg)` : undefined,
             }}
           >
             {photo ? (
@@ -47,15 +47,9 @@ export function FramePreview({
             ) : renderEmpty ? (
               renderEmpty(i)
             ) : (
-              <span
-                className={cn(
-                  "font-heading text-xl italic",
-                  onBurgundy ? "text-rose/80" : "text-mocha/70",
-                )}
-              >
-                {i + 1}
-              </span>
+              <span className="text-xl text-muted-foreground">{i + 1}</span>
             )}
+            {renderOverlay?.(i)}
           </div>
         );
       })}

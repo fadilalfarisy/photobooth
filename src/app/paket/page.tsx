@@ -1,102 +1,96 @@
 "use client";
 
+import { Clock, Printer } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback } from "react";
-import { PriceSummary } from "@/components/price-summary";
-import { QuantityStepper } from "@/components/quantity-stepper";
-import { SelectableCard } from "@/components/selectable-card";
-import { ScreenTitle, StepShell } from "@/components/step-shell";
-import { getPackage, packages } from "@/data";
+import { NAV_RESET } from "@/components/page-transition";
+import { StepShell } from "@/components/step-shell";
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { packages } from "@/data";
 import { useIdleTimeout } from "@/hooks/use-idle-timeout";
-import { calculateTotal, clampPrintCount, extraPrintCount, formatRupiah } from "@/lib/pricing";
+import { formatRupiah } from "@/lib/pricing";
 import { useSession } from "@/session";
 
 /** Tanpa sentuhan selama 60 detik sebelum bayar: Sesi dihapus, kembali ke START (ARCHITECTURE §5). */
 const IDLE_MS = 60_000;
 
-// S-02 Pilih Paket (US-02)
+// S-02 Pilih Paket (US-02): tiga kartu, ketuk kartu untuk lanjut bayar.
 export default function PaketPage() {
   const router = useRouter();
   const { choices, updateChoices } = useSession();
-  const selected = getPackage(choices.packageId);
 
   // START menghapus Sesi saat dibuka.
-  const goHome = useCallback(() => router.replace("/"), [router]);
+  const goHome = useCallback(() => router.replace("/", NAV_RESET), [router]);
   useIdleTimeout(IDLE_MS, goHome);
 
-  const included = selected?.includedPrints ?? 2;
-  const extra = selected ? extraPrintCount(selected, choices.printCount) : 0;
-  const extraPrice = selected?.extraPrintPrice ?? packages[0].extraPrintPrice;
-
   return (
-    <StepShell
-      step="Paket"
-      back={{ label: "Kembali", onClick: goHome }}
-      next={{
-        label: "Lanjut ke Pembayaran",
-        href: "/bayar",
-        disabled: !selected,
-      }}
-    >
-      <ScreenTitle title="Pilih Paket" instruction={`Harga sudah termasuk ${included} lembar cetak.`} />
-
-      <div
-        role="radiogroup"
-        aria-label="Paket"
-        className="mt-8 grid gap-6 landscape:grid-cols-3 portrait:grid-cols-1"
-      >
-        {packages.map((pkg) => (
-          <SelectableCard
-            key={pkg.id}
-            label={`${pkg.name}, ${formatRupiah(pkg.basePrice)}, Waktu Foto ${pkg.sessionDurationSec / 60} menit`}
-            selected={pkg.id === choices.packageId}
-            onSelect={() =>
-              updateChoices({ packageId: pkg.id, printCount: clampPrintCount(pkg, choices.printCount) })
-            }
-          >
-            <h2 className="type-h2">{pkg.name}</h2>
-            <div className="mt-5">
-              <p className="type-price text-burgundy">{formatRupiah(pkg.basePrice)}</p>
-              <p className="type-body mt-2 text-[18px]">Waktu foto {pkg.sessionDurationSec / 60} menit</p>
-              <p className="type-body text-[18px] text-muted-foreground">
-                Termasuk {pkg.includedPrints} lembar cetak
-              </p>
-            </div>
-          </SelectableCard>
-        ))}
-      </div>
-
-      <div className="mt-8 grid items-start gap-8 landscape:grid-cols-12">
-        <div className="landscape:col-span-6">
-          <h2 className="type-h2">Cetak tambahan</h2>
-          <p className="type-body mt-1 text-muted-foreground">
-            {formatRupiah(extraPrice)} per lembar tambahan.
-          </p>
-          <div className="mt-5">
-            <QuantityStepper
-              value={choices.printCount}
-              min={selected?.includedPrints ?? 2}
-              max={selected?.maxPrints ?? 2}
-              disabled={!selected}
-              onChange={(n) => selected && updateChoices({ printCount: clampPrintCount(selected, n) })}
-            />
-          </div>
-          {!selected && <p className="type-body mt-3 text-[16px] text-muted-foreground">Pilih paket dulu.</p>}
+    <StepShell>
+      <div className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col justify-center gap-8">
+        <h1 className="type-title">Pilih Paket</h1>
+        <div
+          role="radiogroup"
+          aria-label="Paket"
+          className="grid gap-6 landscape:grid-cols-3"
+        >
+          {packages.map((pkg) => {
+            const selected = pkg.id === choices.packageId;
+            return (
+              <button
+                key={pkg.id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                aria-label={`${pkg.name}, ${formatRupiah(pkg.basePrice)}, Waktu Foto ${pkg.sessionDurationSec / 60} menit`}
+                onClick={() => {
+                  // Jumlah Cetakan mengikuti bawaan Paket; tidak ada cetak tambahan di kiosk.
+                  updateChoices({
+                    packageId: pkg.id,
+                    printCount: pkg.includedPrints,
+                  });
+                  router.push("/bayar");
+                }}
+                className="rounded-xl text-left transition-transform outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98]"
+              >
+                <Card className="h-full">
+                  <CardHeader>
+                    <CardTitle className="text-2xl">{pkg.name}</CardTitle>
+                    {selected && (
+                      <CardAction>
+                        <Badge>Dipilih</Badge>
+                      </CardAction>
+                    )}
+                  </CardHeader>
+                  <CardContent className="flex flex-col gap-2 text-base">
+                    <p className="type-figure mb-4 text-4xl">
+                      {formatRupiah(pkg.basePrice)}
+                    </p>
+                    <span className="flex items-center gap-2">
+                      <Clock
+                        className="size-4 text-muted-foreground"
+                        aria-hidden
+                      />
+                      Waktu foto {pkg.sessionDurationSec / 60} menit
+                    </span>
+                    <span className="flex items-center gap-2">
+                      <Printer
+                        className="size-4 text-muted-foreground"
+                        aria-hidden
+                      />
+                      Termasuk {pkg.includedPrints} lembar cetak
+                    </span>
+                  </CardContent>
+                </Card>
+              </button>
+            );
+          })}
         </div>
-
-        <PriceSummary
-          className="landscape:col-span-6"
-          format={formatRupiah}
-          rows={[
-            { label: selected ? `Paket ${selected.name}` : "Paket", amount: selected?.basePrice ?? 0 },
-            {
-              label: "Cetak tambahan",
-              detail: `${extra} × ${formatRupiah(extraPrice)}`,
-              amount: extra * extraPrice,
-            },
-          ]}
-          total={selected ? calculateTotal(selected, choices.printCount) : 0}
-        />
       </div>
     </StepShell>
   );

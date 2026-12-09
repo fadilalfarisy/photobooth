@@ -5,9 +5,8 @@ export type FlowRoute =
   | "/paket"
   | "/bayar"
   | "/frame"
-  | "/filter"
   | "/foto"
-  | "/preview"
+  | "/edit"
   | "/cetak"
   | "/selesai";
 
@@ -42,9 +41,8 @@ const needs: Record<FlowRoute, Step[]> = {
   "/paket": [],
   "/bayar": ["package"],
   "/frame": ["package", "paid"],
-  "/filter": ["package", "paid", "frame"],
   "/foto": ["package", "paid", "frame"],
-  "/preview": ["package", "paid", "frame", "photos"],
+  "/edit": ["package", "paid", "frame", "photos"],
   "/cetak": ["package", "paid", "frame", "photos"],
   "/selesai": ["package", "paid", "frame", "printed"],
 };

@@ -1,51 +1,175 @@
 "use client";
 
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
 import { FramePreview } from "@/components/frame-preview";
-import { SelectableCard } from "@/components/selectable-card";
-import { ScreenTitle, StepShell } from "@/components/step-shell";
-import { frames } from "@/data";
+import { StepShell } from "@/components/step-shell";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardTitle } from "@/components/ui/card";
+import { frames, type Frame } from "@/data";
+import { cn } from "@/lib/utils";
 import { useSession } from "@/session";
 import { useFlowGuard } from "../_flow/use-flow-guard";
 
-// S-04 Pilih Frame (US-04)
+/** Jumlah kartu per halaman carousel. */
+const PER_PAGE = 4;
+/** Geser horizontal minimal agar dianggap swipe, dalam piksel. */
+const SWIPE_PX = 60;
+
+const pageCount = Math.ceil(frames.length / PER_PAGE);
+
+// S-04 Pilih Frame (US-04): carousel 4 kartu, panah kiri/kanan, titik halaman.
 export default function FramePage() {
   const allowed = useFlowGuard("/frame");
+  const router = useRouter();
   const { choices, updateChoices } = useSession();
+  const [page, setPage] = useState(() => {
+    const i = frames.findIndex((f) => f.id === choices.frameId);
+    return i < 0 ? 0 : Math.floor(i / PER_PAGE);
+  });
+  const [direction, setDirection] = useState(1);
+  const swipeStart = useRef<number | null>(null);
+  /** Swipe yang berakhir di atas kartu tidak boleh dihitung sebagai ketukan memilih frame. */
+  const swiped = useRef(false);
+
   if (!allowed) return null;
 
+  function goTo(next: number) {
+    const clamped = Math.max(0, Math.min(pageCount - 1, next));
+    if (clamped === page) return;
+    setDirection(clamped > page ? 1 : -1);
+    setPage(clamped);
+  }
+
+  function choose(frame: Frame) {
+    // Waktu Foto belum mulai: /foto memulainya saat dibuka (ARCHITECTURE §5).
+    updateChoices({ frameId: frame.id, filterId: "normal", photoStartedAt: null });
+    router.push("/foto");
+  }
+
+  const visible = frames.slice(page * PER_PAGE, page * PER_PAGE + PER_PAGE);
+
   return (
-    <StepShell
-      step="Frame"
-      // Tanpa Kembali: Bayar sudah berhasil, jadi tidak ada yang bisa diubah di sana.
-      next={{ label: "Lanjut", href: "/filter", disabled: !choices.frameId }}
-    >
-      <ScreenTitle title="Pilih Frame" instruction="Jumlah foto mengikuti slot pada frame." />
-      <div
-        role="radiogroup"
-        aria-label="Frame"
-        className="mt-10 grid content-start gap-6 landscape:flex-1 landscape:grid-cols-4 portrait:grid-cols-2"
-      >
-        {frames.map((frame) => (
-          <SelectableCard
-            key={frame.id}
-            label={`${frame.name}, ${frame.slots.length} foto`}
-            selected={frame.id === choices.frameId}
-            onSelect={() => updateChoices({ frameId: frame.id })}
-            className="items-center gap-5 px-5 pt-7 pb-5"
+    <StepShell>
+      <div className="flex flex-1 flex-col">
+        <h1 className="type-title">Pilih Frame</h1>
+
+        <div className="mt-8 flex flex-1 items-center gap-6">
+          <Arrow side="left" disabled={page === 0} onClick={() => goTo(page - 1)} />
+
+          <div
+            className="relative flex-1 touch-pan-y overflow-hidden"
+            onPointerDown={(e) => {
+              swipeStart.current = e.clientX;
+              swiped.current = false;
+            }}
+            onPointerUp={(e) => {
+              if (swipeStart.current === null) return;
+              const dx = e.clientX - swipeStart.current;
+              swipeStart.current = null;
+              if (Math.abs(dx) > SWIPE_PX) {
+                swiped.current = true;
+                goTo(page + (dx < 0 ? 1 : -1));
+              }
+            }}
+            onClickCapture={(e) => {
+              if (!swiped.current) return;
+              swiped.current = false;
+              e.stopPropagation();
+            }}
           >
-            {/* Tinggi pratinjau sama untuk semua frame; strip yang ramping tampil lebih sempit. */}
-            <div className="flex h-[300px] w-full items-center justify-center">
-              <div className="photo-mat h-full p-1.5">
-                <FramePreview frame={frame} className="h-full" />
-              </div>
-            </div>
-            <div className="w-full text-center">
-              <h2 className="type-h2 text-[24px]">{frame.name}</h2>
-              <p className="type-body text-[16px] text-muted-foreground">{frame.slots.length} foto</p>
-            </div>
-          </SelectableCard>
-        ))}
+            <AnimatePresence mode="popLayout" initial={false} custom={direction}>
+              <motion.div
+                key={page}
+                custom={direction}
+                variants={{
+                  enter: (d: number) => ({ x: `${d * 100}%`, opacity: 0 }),
+                  center: { x: 0, opacity: 1 },
+                  exit: (d: number) => ({ x: `${d * -100}%`, opacity: 0 }),
+                }}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                role="radiogroup"
+                aria-label={`Frame, halaman ${page + 1} dari ${pageCount}`}
+                className="grid gap-8 landscape:grid-cols-4 portrait:grid-cols-2"
+              >
+                {visible.map((frame) => {
+                  const selected = frame.id === choices.frameId;
+                  return (
+                    <button
+                      key={frame.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      aria-label={`${frame.name}, ${frame.slots.length} foto`}
+                      onClick={() => choose(frame)}
+                      className="rounded-xl text-left transition-transform outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98]"
+                    >
+                      <Card className="aspect-[4/7]">
+                        <CardContent className="flex min-h-0 flex-1 items-center justify-center">
+                          <FramePreview frame={frame} className="h-full max-h-full border" />
+                        </CardContent>
+                        <CardFooter className="justify-between gap-2">
+                          <div>
+                            <CardTitle>{frame.name}</CardTitle>
+                            <CardDescription>{frame.slots.length} foto</CardDescription>
+                          </div>
+                          {selected && <Badge>Dipilih</Badge>}
+                        </CardFooter>
+                      </Card>
+                    </button>
+                  );
+                })}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          <Arrow side="right" disabled={page === pageCount - 1} onClick={() => goTo(page + 1)} />
+        </div>
+
+        {pageCount > 1 && (
+          <div className="mt-8 flex justify-center gap-2" role="tablist" aria-label="Halaman frame">
+            {Array.from({ length: pageCount }, (_, i) => (
+              <button
+                key={i}
+                type="button"
+                role="tab"
+                aria-selected={i === page}
+                aria-label={`Halaman ${i + 1}`}
+                onClick={() => goTo(i)}
+                className="flex size-11 items-center justify-center"
+              >
+                <span
+                  className={cn(
+                    "size-3 rounded-full transition-colors",
+                    i === page ? "bg-primary" : "bg-muted",
+                  )}
+                />
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </StepShell>
+  );
+}
+
+/** Tombol panah di sisi carousel. */
+function Arrow({ side, disabled, onClick }: { side: "left" | "right"; disabled: boolean; onClick: () => void }) {
+  return (
+    <Button
+      variant="outline"
+      size="icon-lg"
+      aria-label={side === "left" ? "Frame sebelumnya" : "Frame berikutnya"}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      {side === "left" ? <ChevronLeft /> : <ChevronRight />}
+    </Button>
   );
 }

@@ -19,6 +19,8 @@ export type FrameSlot = {
   y: number;
   width: number;
   height: number;
+  /** Rotasi searah jarum jam dalam derajat, berporos di tengah Slot (mis. foto polaroid miring). */
+  rotation?: number;
 };
 
 export type Frame = {
