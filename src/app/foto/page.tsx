@@ -129,7 +129,7 @@ function FotoScreen() {
     <StepShell headerRight={<SessionTimer remainingSec={remainingSec} />}>
       <div className="flex flex-1 items-center justify-center gap-10 portrait:flex-col">
         {/* Kiri: Frame dengan Slot yang terisi satu per satu. */}
-        <Card className="h-[min(820px,calc(100dvh-180px))] shrink-0 items-center justify-center px-6 portrait:h-[560px]">
+        <Card className="h-[min(820px,calc(100dvh-180px))] shrink-0 items-center justify-center bg-primary px-6 text-primary-foreground portrait:h-[560px]">
           <FramePreview
             frame={frame}
             photos={photos}
@@ -139,7 +139,7 @@ function FotoScreen() {
               <span
                 className={cn(
                   "flex size-full items-center justify-center text-2xl",
-                  i === current ? "bg-accent font-medium text-accent-foreground" : "text-muted-foreground",
+                  i === current && "font-medium text-primary-foreground",
                 )}
               >
                 {i + 1}
@@ -220,9 +220,9 @@ function FotoScreen() {
                     aria-label={camera.status === "loading" ? "Menyiapkan kamera" : "Ambil Foto"}
                     disabled={camera.status !== "ready"}
                     onClick={takePhoto}
-                    className="group flex size-24 items-center justify-center rounded-full border-4 border-background/80 bg-transparent transition-transform duration-150 active:scale-95 disabled:opacity-50"
+                    className="group flex size-24 items-center justify-center rounded-full border-4 border-primary/80 bg-transparent transition-transform duration-150 active:scale-95 disabled:opacity-50"
                   >
-                    <span className="size-[72px] rounded-full bg-background shadow-md" />
+                    <span className="size-[72px] rounded-full bg-primary shadow-md" />
                   </button>
                 </motion.div>
               )}

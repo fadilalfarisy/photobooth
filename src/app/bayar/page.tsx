@@ -57,10 +57,12 @@ export default function BayarPage() {
       headerRight={<SimulationBadge />}
     >
       <div className="flex flex-1 items-center justify-center">
-        <Card className="w-full max-w-md">
+        <Card className="w-full max-w-md bg-primary text-primary-foreground">
           <CardHeader>
             <CardTitle className="text-2xl">Pembayaran</CardTitle>
-            <CardDescription>Paket {pkg.name}</CardDescription>
+            <CardDescription className="text-primary-foreground/70">
+              Paket {pkg.name}
+            </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col items-center gap-6">
             <p className="type-figure text-5xl">
@@ -94,10 +96,10 @@ export default function BayarPage() {
           </CardContent>
           <CardFooter
             role="status"
-            className="justify-center gap-2 text-muted-foreground"
+            className="justify-center gap-2 border-primary-foreground/15 bg-transparent text-primary-foreground/70"
           >
             {paid ? (
-              <span className="font-medium text-foreground">
+              <span className="font-medium text-primary-foreground">
                 Pembayaran berhasil, lanjut memilih frame…
               </span>
             ) : (

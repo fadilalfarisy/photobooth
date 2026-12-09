@@ -96,7 +96,7 @@ function PrintSlot({
         {composite && (
           <motion.div
             key={sheetKey}
-            className="mx-auto border bg-background p-2 shadow-sm"
+            className="mx-auto border border-primary bg-primary p-2 shadow-sm"
             style={{ height: "100%", aspectRatio: aspect, maxWidth: "100%" }}
             variants={printEmerge(sheetKey === "done" ? 0 : SHEET_MS / 1000 - 0.3)}
             initial="hidden"

@@ -83,8 +83,9 @@ export default function PaketPage() {
               >
                 <Card
                   className={cn(
-                    "relative h-full transition-colors duration-300",
-                    picked && "bg-primary text-primary-foreground ring-primary",
+                    "relative h-full bg-primary text-primary-foreground transition-shadow duration-300",
+                    picked &&
+                      "ring-4 ring-primary ring-offset-4 ring-offset-background",
                   )}
                 >
                   {/* Label "Dipilih" di pojok kanan atas kartu, sejajar dengan tepi atas gambar format. */}
@@ -96,7 +97,7 @@ export default function PaketPage() {
                         initial="hidden"
                         animate="shown"
                       >
-                        <Badge variant={picked ? "secondary" : "default"}>
+                        <Badge variant="secondary">
                           Dipilih
                         </Badge>
                       </motion.span>
@@ -114,20 +115,14 @@ export default function PaketPage() {
                     </p>
                     <span className="flex items-center gap-2">
                       <Clock
-                        className={cn(
-                          "size-4 text-muted-foreground transition-colors duration-300",
-                          picked && "text-primary-foreground/70",
-                        )}
+                        className="size-4 text-primary-foreground/70"
                         aria-hidden
                       />
                       Waktu {pkg.sessionDurationSec / 60} menit
                     </span>
                     <span className="flex items-center gap-2">
                       <Printer
-                        className={cn(
-                          "size-4 text-muted-foreground transition-colors duration-300",
-                          picked && "text-primary-foreground/70",
-                        )}
+                        className="size-4 text-primary-foreground/70"
                         aria-hidden
                       />
                       Cetak {pkg.includedPrints} lembar

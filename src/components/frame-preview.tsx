@@ -40,7 +40,7 @@ export function FramePreview({
         return (
           <div
             key={i}
-            className="absolute flex items-center justify-center overflow-hidden bg-muted"
+            className="absolute flex items-center justify-center overflow-hidden bg-primary text-primary-foreground/60"
             style={{
               left: `${(slot.x / frame.width) * 100}%`,
               top: `${(slot.y / frame.height) * 100}%`,
@@ -53,11 +53,11 @@ export function FramePreview({
               // eslint-disable-next-line @next/next/no-img-element -- data URL di memori, bukan aset statis
               <img src={photo} alt="" className="size-full object-cover" style={{ filter: filterCss }} />
             ) : copy ? (
-              <span className="text-xl text-muted-foreground">{slot.photo! + 1}</span>
+              <span className="text-xl">{slot.photo! + 1}</span>
             ) : renderEmpty ? (
               renderEmpty(i)
             ) : (
-              <span className="text-xl text-muted-foreground">{i + 1}</span>
+              <span className="text-xl">{i + 1}</span>
             )}
             {overlaySlot.get(photoIndex) === i && renderOverlay?.(photoIndex)}
           </div>

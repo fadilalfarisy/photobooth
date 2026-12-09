@@ -25,6 +25,35 @@
   img {
     -webkit-user-drag: none;
   }
+
+  /* Scrollbar senada palet: jalur transparan, pegangan bordeaux yang sedikit terang. */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-button {
+    display: none;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in oklab, var(--cream) 18%, var(--bordeaux));
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in oklab, var(--cream) 30%, var(--bordeaux));
+  }
+  /* Firefox tidak mengenal ::-webkit-scrollbar. */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-color: color-mix(in oklab, var(--cream) 18%, var(--bordeaux)) transparent;
+      scrollbar-width: thin;
+    }
+  }
 }
 
 @theme inline {

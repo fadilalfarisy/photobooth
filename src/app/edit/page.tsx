@@ -78,7 +78,7 @@ export default function EditPage() {
 
           <main className="flex min-h-0 flex-1 items-center justify-center">
             <h1 className="sr-only">Edit hasil foto</h1>
-            <Card className="h-full items-center justify-center p-3 [--card-spacing:--spacing(3)]">
+            <Card className="h-full items-center justify-center bg-primary p-3 text-primary-foreground [--card-spacing:--spacing(3)]">
               <FramePreview
                 frame={frame}
                 photos={photos}
@@ -106,9 +106,13 @@ export default function EditPage() {
             onValueChange={(v) => setTab(v as Tab)}
             className="min-h-0 flex-1"
           >
-            <TabsList className="w-full">
-              <TabsTrigger value="filter">Filter</TabsTrigger>
-              <TabsTrigger value="frame">Frame</TabsTrigger>
+            <TabsList className="w-full bg-primary">
+              <TabsTrigger value="filter" className={TAB_TRIGGER}>
+                Filter
+              </TabsTrigger>
+              <TabsTrigger value="frame" className={TAB_TRIGGER}>
+                Frame
+              </TabsTrigger>
             </TabsList>
 
             <TabsContent value="filter" className="min-h-0 overflow-y-auto">
@@ -193,6 +197,10 @@ export default function EditPage() {
   );
 }
 
+/** Tab di atas daftar krem: teks maroon, tab aktif maroon (warna latar halaman) dengan teks krem. */
+const TAB_TRIGGER =
+  "text-primary-foreground/60 hover:text-primary-foreground dark:text-primary-foreground/60 dark:hover:text-primary-foreground data-active:bg-background data-active:text-foreground dark:data-active:border-transparent dark:data-active:bg-background dark:data-active:text-foreground data-active:hover:text-foreground dark:data-active:hover:text-foreground";
+
 /** Kotak pratinjau + nama di panel Edit. */
 function Option({
   label,
@@ -218,7 +226,7 @@ function Option({
     >
       <span
         className={cn(
-          "flex aspect-[9/8] w-full items-center justify-center overflow-hidden rounded-lg bg-muted",
+          "flex aspect-[9/8] w-full items-center justify-center overflow-hidden rounded-lg bg-primary",
           selected
             ? "ring-2 ring-primary ring-offset-2 ring-offset-background"
             : "ring-1 ring-border",

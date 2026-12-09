@@ -35,7 +35,7 @@ export default function SelesaiPage() {
           </p>
         </div>
 
-        <Card className="w-80 shrink-0 text-center [--card-spacing:--spacing(6)]">
+        <Card className="w-80 shrink-0 bg-primary text-center text-primary-foreground [--card-spacing:--spacing(6)]">
           <CardContent className="flex justify-center">
             <QRCodeSVG
               value={DUMMY_SOFTCOPY_URL}
@@ -45,12 +45,12 @@ export default function SelesaiPage() {
             />
           </CardContent>
           <CardFooter
-            className="flex-col gap-0.5 py-4 text-muted-foreground"
+            className="flex-col gap-0.5 border-primary-foreground/15 bg-transparent py-4 text-primary-foreground/70"
             aria-live="off"
           >
             <p>
               Kembali ke awal dalam{" "}
-              <span className="type-figure text-base text-foreground">
+              <span className="type-figure text-base text-primary-foreground">
                 {secondsLeft}
               </span>{" "}
               detik

@@ -21,7 +21,7 @@ const BRAND = "Photobooth";
 
 const C = {
   cream: "#F6F3E4",
-  espresso: "#1E100F",
+  bordeaux: "#4D0C12",
 };
 
 // ---------- Font ----------
@@ -34,7 +34,7 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const r1 = (n) => Math.round(n * 10) / 10;
 
 /** Teks Onest tebal, rata tengah. */
-const text = (x, y, str, { size = 32, fill = C.espresso } = {}) =>
+const text = (x, y, str, { size = 32, fill = C.cream } = {}) =>
   `<text x="${x}" y="${y}" font-family="Onest, sans-serif" font-size="${size}" font-weight="700" fill="${fill}" text-anchor="middle">${esc(str)}</text>`;
 
 // ---------- Rakit SVG ----------
@@ -63,7 +63,7 @@ ${over}
 // ---------- Desain frame ----------
 // Setiap fungsi mengembalikan { slots, base, over }.
 
-// PLACEHOLDER: frame polos untuk uji tiap Paket. Kertas cream rata, huruf besar di bawah
+// PLACEHOLDER: frame polos untuk uji tiap Paket. Kertas maroon (bordeaux) rata, huruf cream besar di bawah
 // (A, B, C, ...) sebagai pembeda antarframe. Slot berakhir di y = 1450; sisa 350 px untuk huruf.
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 
@@ -95,7 +95,7 @@ const PLAIN = {
 function plainFrame(layout, letter) {
   const { width, slots, letters } = PLAIN[layout];
   const base = [
-    `<rect width="${width}" height="1800" fill="${C.cream}"/>`,
+    `<rect width="${width}" height="1800" fill="${C.bordeaux}"/>`,
     ...letters.map((x) => text(x, 1715, letter, { size: 180 })),
   ].join("\n");
   return { slots, base };

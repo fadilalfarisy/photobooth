@@ -125,16 +125,21 @@ export default function FramePage() {
                       onClick={() => choose(frame)}
                       className="rounded-xl text-left transition-transform outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98]"
                     >
-                      <Card className="aspect-[4/7]">
+                      <Card className="aspect-[4/7] bg-primary text-primary-foreground">
                         <CardContent className="flex min-h-0 flex-1 items-center justify-center">
-                          <FramePreview frame={frame} className="h-full max-h-full border" />
+                          <FramePreview
+                            frame={frame}
+                            className="h-full max-h-full border border-primary-foreground/15"
+                          />
                         </CardContent>
-                        <CardFooter className="justify-between gap-2">
+                        <CardFooter className="justify-between gap-2 border-primary-foreground/15 bg-transparent">
                           <div>
                             <CardTitle>{frame.name}</CardTitle>
-                            <CardDescription>{photoCount(frame)} foto</CardDescription>
+                            <CardDescription className="text-primary-foreground/70">
+                              {photoCount(frame)} foto
+                            </CardDescription>
                           </div>
-                          {selected && <Badge>Dipilih</Badge>}
+                          {selected && <Badge variant="secondary">Dipilih</Badge>}
                         </CardFooter>
                       </Card>
                     </button>
