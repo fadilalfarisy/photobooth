@@ -26,6 +26,19 @@ npm test           # vitest: harga, Slot, guard alur
 - **Pasang sebagai aplikasi:** `manifest.ts` memakai `display: "fullscreen"`, jadi aplikasi yang dipasang
   dari menu browser terbuka layar penuh.
 
+### Deploy ke Vercel
+
+Tidak ada backend atau environment variable, jadi cukup impor repo. Konfigurasi ada di `vercel.json`
+(build `npm run build`, header `Permissions-Policy: camera=(self)` agar webcam boleh dipakai) dan
+`engines.node` di `package.json` (Node 24).
+
+- **Lewat Git (disarankan):** push repo ke GitHub/GitLab, lalu di vercel.com pilih *Add New → Project*
+  dan impor repo itu. Setiap push ke `main` jadi deploy produksi; branch lain jadi preview.
+- **Lewat CLI:** `npm i -g vercel`, lalu `vercel` (preview) atau `vercel --prod` (produksi) dari folder ini.
+
+Vercel melayani lewat HTTPS, jadi webcam berfungsi. Untuk booth, buka URL deploy dalam mode kiosk:
+`npm run kiosk -- -Url https://<nama-proyek>.vercel.app`.
+
 Menu demo tersembunyi ada di pojok kiri atas (ikon kecil): lompat ke S-01 s.d. S-09 dan memicu E-01 s.d. E-03.
 
 ## Struktur

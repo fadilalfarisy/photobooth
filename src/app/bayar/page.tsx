@@ -71,7 +71,7 @@ export default function BayarPage() {
                 {paid ? (
                   <motion.div
                     key="paid"
-                    className="size-40"
+                    className="size-40 text-success"
                     variants={fade}
                     initial="hidden"
                     animate="shown"

@@ -7,10 +7,8 @@ export type CameraStatus = "loading" | "ready" | "error";
 /**
  * Mengelola webcam lewat getUserMedia. Stream dimatikan saat komponen unmount
  * (tidak ada stream yang tertinggal setelah keluar dari halaman kamera).
- *
- * `forceError` dipakai menu demo untuk menampilkan E-01 tanpa mencabut kamera.
  */
-export function useCamera({ forceError = false }: { forceError?: boolean } = {}) {
+export function useCamera() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [status, setStatus] = useState<CameraStatus>("loading");
@@ -22,7 +20,6 @@ export function useCamera({ forceError = false }: { forceError?: boolean } = {})
     let opened: MediaStream | null = null;
 
     async function open() {
-      if (forceError) throw new DOMException("demo", "NotFoundError");
       if (!navigator.mediaDevices?.getUserMedia) throw new Error("UNSUPPORTED");
       const s = await navigator.mediaDevices.getUserMedia({
         video: { width: { ideal: 1920 }, height: { ideal: 1080 }, facingMode: "user" },
@@ -49,7 +46,7 @@ export function useCamera({ forceError = false }: { forceError?: boolean } = {})
       cancelled = true;
       opened?.getTracks().forEach((t) => t.stop());
     };
-  }, [attempt, forceError]);
+  }, [attempt]);
 
   /** Untuk tombol "Coba Lagi" (AC-06.4). */
   const retry = useCallback(() => {

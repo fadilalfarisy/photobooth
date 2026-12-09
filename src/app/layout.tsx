@@ -17,7 +17,7 @@ const instrumentSerif = Instrument_Serif({
 const interTight = Inter_Tight({ subsets: ["latin"], variable: "--font-inter-tight" });
 
 export const metadata: Metadata = {
-  title: "Photobooth",
+  title: "you and me",
   description: "Prototipe photobooth self-service",
 };
 

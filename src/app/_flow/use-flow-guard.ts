@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
-import { getFrame } from "@/data";
+import { getFrame, photoCount } from "@/data";
 import { guardRoute, type FlowRoute } from "@/lib/flow";
 import { isComplete } from "@/lib/slots";
 import { useSession } from "@/session";
@@ -25,7 +25,8 @@ export function useFlowGuard(route: FlowRoute): boolean {
   const { choices, photos } = useSession();
   const { jumpTo } = useDemo();
   const leavingForDemo = jumpTo !== null && jumpTo !== route;
-  const slotCount = getFrame(choices.frameId)?.slots.length ?? 0;
+  const frame = getFrame(choices.frameId);
+  const slotCount = frame ? photoCount(frame) : 0;
 
   const result =
     hydrated && !leavingForDemo

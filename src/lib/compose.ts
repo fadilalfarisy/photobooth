@@ -63,7 +63,7 @@ export async function composePhotos({
 
   ctx.filter = filterCss;
   frame.slots.forEach((slot, i) => {
-    const img = photoImgs[i];
+    const img = photoImgs[slot.photo ?? i];
     if (img) drawCover(ctx, img, slot);
   });
   ctx.filter = "none";

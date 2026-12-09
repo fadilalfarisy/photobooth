@@ -1,19 +1,22 @@
-// PLACEHOLDER: semua nama, harga, dan durasi adalah data dummy (docs/design.md S-02).
+// PLACEHOLDER: harga dan durasi adalah data dummy (docs/design.md S-02).
+// Paket dibedakan menurut format cetak; `layout` dipakai untuk gambar kecil di kartu Paket.
 import type { Package } from "./types";
 
 export const packages: Package[] = [
   {
-    id: "classic",
-    name: "Classic",
+    id: "strip",
+    name: "Strip 1x4",
+    layout: "strip",
     basePrice: 25_000,
     includedPrints: 2,
     extraPrintPrice: 5_000,
     maxPrints: 8,
-    sessionDurationSec: 5 * 60,
+    sessionDurationSec: 8 * 60,
   },
   {
-    id: "signature",
-    name: "Signature",
+    id: "double-strip",
+    name: "2x4",
+    layout: "double-strip",
     basePrice: 35_000,
     includedPrints: 2,
     extraPrintPrice: 5_000,
@@ -21,13 +24,24 @@ export const packages: Package[] = [
     sessionDurationSec: 8 * 60,
   },
   {
-    id: "grand",
-    name: "Grand",
-    basePrice: 50_000,
+    id: "grid",
+    name: "Grid 2x2",
+    layout: "grid",
+    basePrice: 35_000,
+    includedPrints: 2,
+    extraPrintPrice: 5_000,
+    maxPrints: 8,
+    sessionDurationSec: 8 * 60,
+  },
+  {
+    id: "single",
+    name: "Single",
+    layout: "single",
+    basePrice: 30_000,
     includedPrints: 2,
     extraPrintPrice: 5_000,
     maxPrints: 10,
-    sessionDurationSec: 12 * 60,
+    sessionDurationSec: 8 * 60,
   },
 ];
 

@@ -7,7 +7,6 @@ import { useEffect } from "react";
 import { StepShell } from "@/components/step-shell";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/session";
-import { demoStore } from "./_demo/demo-store";
 
 // S-01 START (US-01): logo kiri atas, judul + deskripsi + tombol di tengah.
 export default function StartPage() {
@@ -18,7 +17,6 @@ export default function StartPage() {
   // Dihapus di sini, bukan sebelum navigasi, agar guard halaman lama tidak sempat mengalihkan ke /paket.
   useEffect(() => {
     clearSession();
-    demoStore.set({ cameraFail: false });
   }, [clearSession]);
 
   function begin() {

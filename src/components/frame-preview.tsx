@@ -18,17 +18,25 @@ export function FramePreview({
   filterCss?: string;
   /** Isi Slot kosong. Default: nomor Slot dalam garis putus-putus. */
   renderEmpty?: (index: number) => React.ReactNode;
-  /** Lapisan di atas foto tiap Slot, mis. tombol Ulangi di layar Edit. */
+  /** Lapisan di atas tiap foto (argumen: indeks foto), mis. tombol Ulangi di layar Edit. */
   renderOverlay?: (index: number) => React.ReactNode;
   className?: string;
 }) {
+  // Lapisan (mis. tombol Ulangi) dipasang sekali per foto, di Slot terakhir yang menampilkannya:
+  // pada kertas 2x4 itu strip kanan, bukan strip kiri.
+  const overlaySlot = new Map<number, number>();
+  frame.slots.forEach((slot, i) => overlaySlot.set(slot.photo ?? i, i));
+
   return (
     <div
       className={cn("relative overflow-hidden", className)}
       style={{ aspectRatio: `${frame.width} / ${frame.height}` }}
     >
       {frame.slots.map((slot, i) => {
-        const photo = photos[i];
+        // Slot ulangan (mis. strip kedua di kertas 2x4) memakai foto Slot aslinya.
+        const copy = slot.photo !== undefined;
+        const photoIndex = slot.photo ?? i;
+        const photo = photos[photoIndex];
         return (
           <div
             key={i}
@@ -44,12 +52,14 @@ export function FramePreview({
             {photo ? (
               // eslint-disable-next-line @next/next/no-img-element -- data URL di memori, bukan aset statis
               <img src={photo} alt="" className="size-full object-cover" style={{ filter: filterCss }} />
+            ) : copy ? (
+              <span className="text-xl text-muted-foreground">{slot.photo! + 1}</span>
             ) : renderEmpty ? (
               renderEmpty(i)
             ) : (
               <span className="text-xl text-muted-foreground">{i + 1}</span>
             )}
-            {renderOverlay?.(i)}
+            {overlaySlot.get(photoIndex) === i && renderOverlay?.(photoIndex)}
           </div>
         );
       })}

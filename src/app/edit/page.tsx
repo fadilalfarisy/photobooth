@@ -10,7 +10,7 @@ import { SiteHeader } from "@/components/step-shell";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { filters, frames, getFilter, getFrame, getPackage } from "@/data";
+import { filters, framesForPackage, getFilter, getFrame, getPackage, photoCount } from "@/data";
 import { useCountdown } from "@/hooks/use-countdown";
 import { useSessionTimer } from "@/hooks/use-session-timer";
 import { cn } from "@/lib/utils";
@@ -49,11 +49,10 @@ export default function EditPage() {
 
   if (!allowed || !frame) return null;
 
-  // Hanya Frame dengan jumlah Slot sama: foto yang sudah diambil tetap pas.
-  const sameSlotFrames = frames.filter(
-    (f) => f.slots.length === frame.slots.length,
+  // Hanya Frame dengan format cetak Paket dan jumlah Slot sama: foto yang sudah diambil tetap pas.
+  const sameSlotFrames = framesForPackage(pkg).filter(
+    (f) => photoCount(f) === photoCount(frame),
   );
-  const samplePhoto = photos.find((p) => p) ?? null;
 
   function choose(patch: { filterId?: string; frameId?: string }) {
     updateChoices(patch);
@@ -69,13 +68,17 @@ export default function EditPage() {
 
   return (
     <PageTransition>
-      <div className="flex min-h-dvh flex-1 bg-background text-foreground portrait:flex-col">
-        <div className="flex flex-1 flex-col px-10 pt-5 pb-6">
-          <SiteHeader right={<SessionTimer remainingSec={remainingSec} />} />
+      <div className="flex h-dvh flex-none overflow-hidden bg-background text-foreground portrait:flex-col">
+        <div className="relative flex min-h-0 flex-1 flex-col px-10 pt-5 pb-6">
+          {/* Header melayang di pojok agar pratinjau bisa memakai tinggi penuh, sejajar logo dan timer. */}
+          <SiteHeader
+            right={<SessionTimer remainingSec={remainingSec} />}
+            className="pointer-events-none absolute inset-x-10 top-5 z-10 *:pointer-events-auto"
+          />
 
-          <main className="flex flex-1 items-center justify-center py-6">
+          <main className="flex min-h-0 flex-1 items-center justify-center">
             <h1 className="sr-only">Edit hasil foto</h1>
-            <Card className="h-full max-h-[880px] items-center justify-center px-6 portrait:max-h-[620px]">
+            <Card className="h-full items-center justify-center p-3 [--card-spacing:--spacing(3)]">
               <FramePreview
                 frame={frame}
                 photos={photos}
@@ -87,11 +90,9 @@ export default function EditPage() {
                     aria-label={`Ulangi foto ${i + 1}`}
                     disabled={expired}
                     onClick={() => ulangi(i)}
-                    className="absolute inset-0 flex items-center justify-center transition-colors hover:bg-foreground/20 disabled:pointer-events-none"
+                    className="absolute top-2 right-2 flex size-10 items-center justify-center rounded-full bg-background/80 text-foreground shadow-sm backdrop-blur-sm transition-colors outline-none hover:bg-background focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50"
                   >
-                    <span className="flex size-12 items-center justify-center rounded-full bg-background/80 text-foreground backdrop-blur-sm">
-                      <RotateCcw className="size-6" aria-hidden />
-                    </span>
+                    <RotateCcw className="size-5" aria-hidden />
                   </button>
                 )}
               />
@@ -99,7 +100,7 @@ export default function EditPage() {
           </main>
         </div>
 
-        <aside className="flex w-[480px] shrink-0 flex-col gap-6 border-l px-8 py-8 portrait:w-full portrait:border-t portrait:border-l-0">
+        <aside className="flex min-h-0 w-[480px] shrink-0 flex-col gap-6 border-l px-8 py-8 portrait:h-[42dvh] portrait:w-full portrait:border-t portrait:border-l-0">
           <Tabs
             value={tab}
             onValueChange={(v) => setTab(v as Tab)}
@@ -110,7 +111,7 @@ export default function EditPage() {
               <TabsTrigger value="frame">Frame</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="filter" className="overflow-y-auto">
+            <TabsContent value="filter" className="min-h-0 overflow-y-auto">
               <div
                 role="radiogroup"
                 aria-label="Filter"
@@ -124,21 +125,19 @@ export default function EditPage() {
                     disabled={expired}
                     onSelect={() => choose({ filterId: f.id })}
                   >
-                    {samplePhoto && (
-                      // eslint-disable-next-line @next/next/no-img-element -- data URL di memori
-                      <img
-                        src={samplePhoto}
-                        alt=""
-                        className="size-full object-cover"
-                        style={{ filter: f.css }}
-                      />
-                    )}
+                    {/* Sama dengan pratinjau tab Frame: Frame terpilih, dengan filter ini. */}
+                    <FramePreview
+                      frame={frame}
+                      photos={photos}
+                      filterCss={f.css}
+                      className="h-full"
+                    />
                   </Option>
                 ))}
               </div>
             </TabsContent>
 
-            <TabsContent value="frame" className="overflow-y-auto">
+            <TabsContent value="frame" className="min-h-0 overflow-y-auto">
               <div
                 role="radiogroup"
                 aria-label="Frame"
@@ -162,7 +161,7 @@ export default function EditPage() {
                 ))}
                 {sameSlotFrames.length === 1 && (
                   <p className="col-span-2 text-sm text-muted-foreground">
-                    Belum ada frame lain dengan {frame.slots.length} foto.
+                    Belum ada frame lain dengan {photoCount(frame)} foto.
                   </p>
                 )}
               </div>

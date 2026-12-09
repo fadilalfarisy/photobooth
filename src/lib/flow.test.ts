@@ -9,11 +9,11 @@ const fresh: FlowState = {
   printed: false,
 };
 
-const readyToShoot: FlowState = { ...fresh, packageId: "signature", paid: true, frameId: "heritage-strip" };
+const readyToShoot: FlowState = { ...fresh, packageId: "strip", paid: true, frameId: "strip-a" };
 
 describe("guardRoute", () => {
   it("sends a customer who opens /frame before paying back to Bayar", () => {
-    expect(guardRoute("/frame", { ...fresh, packageId: "signature" })).toEqual({ to: "/bayar" });
+    expect(guardRoute("/frame", { ...fresh, packageId: "double-strip" })).toEqual({ to: "/bayar" });
   });
 
   it("sends a customer with no Paket to Paket, the first unfilled step", () => {

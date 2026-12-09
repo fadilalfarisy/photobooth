@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import type { Frame } from "@/data";
+import { photoCount, type Frame } from "@/data";
 import { composePhotos } from "@/lib/compose";
 import { isComplete } from "@/lib/slots";
 
@@ -22,7 +22,7 @@ export function useComposite({
   composite: string | null;
   onComposed: (dataUrl: string) => void;
 }) {
-  const ready = !!frame && isComplete(photos, frame.slots.length);
+  const ready = !!frame && isComplete(photos, photoCount(frame));
 
   useEffect(() => {
     if (!ready || !frame || composite) return;

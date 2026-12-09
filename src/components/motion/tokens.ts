@@ -84,6 +84,21 @@ export function shutterFlash(reduced: boolean): Variants {
   };
 }
 
+/**
+ * S-02 Pilih Paket: kartu yang diketuk tertekan lalu kembali rata dan menggelap,
+ * kartu lain mundur dan memudar. Halaman bayar dibuka setelah `PICK_HOLD_MS`.
+ */
+export const packageCard: Variants = {
+  idle: { opacity: 1, scale: 1 },
+  picked: {
+    opacity: 1,
+    scale: [1, 0.97, 1],
+    transition: { duration: duration.slow, ease: EASE_OUT, times: [0, 0.3, 1] },
+  },
+  dismissed: { opacity: 0.3, scale: 0.97, transition: transition.base },
+};
+export const PICK_HOLD_MS = 480;
+
 /** #7 Satu lembar Hasil Akhir keluar dari slot printer dalam `seconds` detik. */
 export function printEmerge(seconds: number): Variants {
   return {

@@ -12,7 +12,7 @@ import { StepShell } from "@/components/step-shell";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { getFilter, getFrame, getPackage } from "@/data";
+import { getFilter, getFrame, getPackage, photoCount } from "@/data";
 import { useCamera } from "@/hooks/use-camera";
 import { useCountdown } from "@/hooks/use-countdown";
 import { useSessionTimer } from "@/hooks/use-session-timer";
@@ -20,7 +20,6 @@ import { makeSamplePhoto } from "@/lib/sample-photo";
 import { emptySlots, nextEmptySlot } from "@/lib/slots";
 import { cn } from "@/lib/utils";
 import { useSession } from "@/session";
-import { useDemo } from "../_demo/demo-store";
 import { TimeUpDialog } from "../_flow/time-up-dialog";
 import { useFlowGuard } from "../_flow/use-flow-guard";
 
@@ -45,14 +44,13 @@ export default function FotoPage() {
 function FotoScreen() {
   const allowed = useFlowGuard("/foto");
   const router = useRouter();
-  const { cameraFail } = useDemo();
   const { choices, updateChoices, photos, setPhoto, resetPhotos } = useSession();
   const frame = getFrame(choices.frameId);
   const pkg = getPackage(choices.packageId);
   const filterCss = getFilter(choices.filterId)?.css ?? "none";
-  const slotCount = frame?.slots.length ?? 0;
+  const slotCount = frame ? photoCount(frame) : 0;
 
-  const camera = useCamera({ forceError: cameraFail });
+  const camera = useCamera();
   const { status: cameraStatus, capture } = camera;
   const shutter = useCountdown();
   const { isRunning: shutterRunning, start: startShutter, cancel: cancelShutter } = shutter;

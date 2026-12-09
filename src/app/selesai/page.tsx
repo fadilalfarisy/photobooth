@@ -5,8 +5,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { useCallback } from "react";
 import { NAV_RESET } from "@/components/page-transition";
 import { StepShell } from "@/components/step-shell";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { useIdleTimeout } from "@/hooks/use-idle-timeout";
 import { useFlowGuard } from "../_flow/use-flow-guard";
 
@@ -26,36 +25,39 @@ export default function SelesaiPage() {
   if (!allowed) return null;
 
   return (
-    <StepShell bare>
-      <div className="grid flex-1 items-center gap-16 landscape:grid-cols-12">
-        <div className="flex flex-col gap-6 landscape:col-span-7">
-          <h1 className="type-display">Terima Kasih</h1>
+    // Teks dan QR berdampingan sebagai satu kelompok di tengah layar; bertumpuk saat portrait.
+    <StepShell>
+      <div className="flex flex-1 items-center justify-center gap-20 portrait:flex-col portrait:gap-10 portrait:text-center">
+        <div className="flex flex-col gap-4 portrait:items-center">
+          <h1 className="type-display">Terima kasih</h1>
           <p className="type-lead text-muted-foreground">
-            Ambil hasil cetakmu di bawah. Pindai QR untuk menyimpan softcopy di HP.
+            Pindai QR untuk menyimpan softcopy di HP.
           </p>
-          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4">
-            <Button variant="outline" size="lg" className="min-w-40" onClick={finish}>
-              Selesai
-            </Button>
-            <p className="text-sm text-muted-foreground" aria-live="off">
-              Kembali ke awal otomatis dalam {secondsLeft} detik.
-              <br />
-              Data sesimu akan dihapus.
-            </p>
-          </div>
         </div>
 
-        <div className="flex justify-center landscape:col-span-5">
-          <Card>
-            <CardContent className="flex justify-center">
-              <QRCodeSVG value={DUMMY_SOFTCOPY_URL} size={248} />
-            </CardContent>
-            <CardHeader className="text-center">
-              <CardTitle>Pindai untuk mengunduh</CardTitle>
-              <CardDescription>Tautan contoh, belum aktif pada prototipe.</CardDescription>
-            </CardHeader>
-          </Card>
-        </div>
+        <Card className="w-80 shrink-0 text-center [--card-spacing:--spacing(6)]">
+          <CardContent className="flex justify-center">
+            <QRCodeSVG
+              value={DUMMY_SOFTCOPY_URL}
+              size={272}
+              title="QR untuk mengunduh softcopy"
+              className="size-full"
+            />
+          </CardContent>
+          <CardFooter
+            className="flex-col gap-0.5 py-4 text-muted-foreground"
+            aria-live="off"
+          >
+            <p>
+              Kembali ke awal dalam{" "}
+              <span className="type-figure text-base text-foreground">
+                {secondsLeft}
+              </span>{" "}
+              detik
+            </p>
+            <p>Data sesimu akan dihapus.</p>
+          </CardFooter>
+        </Card>
       </div>
     </StepShell>
   );

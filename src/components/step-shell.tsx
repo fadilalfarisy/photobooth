@@ -19,8 +19,6 @@ type StepShellProps = {
   next?: NavAction;
   /** Kanan atas, mis. timer Waktu Foto. */
   headerRight?: React.ReactNode;
-  /** Sembunyikan header (Selesai). */
-  bare?: boolean;
   className?: string;
   children?: React.ReactNode;
 };
@@ -65,21 +63,16 @@ export function StepShell({
   back,
   next,
   headerRight,
-  bare,
   className,
   children,
 }: StepShellProps) {
   return (
     <PageTransition>
       <div className="flex min-h-dvh flex-1 flex-col bg-background text-foreground">
-        {!bare && <SiteHeader right={headerRight} className="px-10 pt-5" />}
+        <SiteHeader right={headerRight} className="px-10 pt-5" />
         <div className="mx-auto flex w-full max-w-[1640px] flex-1 flex-col px-10 pb-6 landscape:px-16">
           <main
-            className={cn(
-              "flex flex-1 flex-col",
-              !bare && "pt-4 pb-6",
-              className,
-            )}
+            className={cn("flex flex-1 flex-col pt-4 pb-6", className)}
           >
             {children}
           </main>

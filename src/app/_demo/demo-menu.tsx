@@ -13,14 +13,14 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { getFrame, getPackage } from "@/data";
+import { getFrame, getPackage, photoCount } from "@/data";
 import { makeSamplePhoto } from "@/lib/sample-photo";
 import { useSession, type SessionChoices } from "@/session";
 import { demoStore, useDemo } from "./demo-store";
 
 // PLACEHOLDER: data dummy default untuk lompat layar.
-const DEMO_PACKAGE = "signature";
-const DEMO_FRAME = "heritage-strip";
+const DEMO_PACKAGE = "strip";
+const DEMO_FRAME = "strip-a";
 
 type Jump = {
   id: string;
@@ -28,15 +28,10 @@ type Jump = {
   route: string;
   /** Sampai langkah mana data default diisi. */
   upto: "none" | "package" | "paid" | "frame" | "shooting" | "photos" | "printed";
-  cameraFail?: boolean;
-  /** Waktu Foto tinggal sekian detik (E-02). */
-  secondsLeft?: number;
-  /** Foto di memori dikosongkan seperti setelah refresh (E-03). */
-  dropPhotos?: boolean;
 };
 
 const JUMPS: Jump[] = [
-  { id: "S-01", name: "START", route: "/", upto: "none" },
+  { id: "S-01", name: "Start", route: "/", upto: "none" },
   { id: "S-02", name: "Pilih Paket", route: "/paket", upto: "none" },
   { id: "S-03", name: "Pembayaran", route: "/bayar", upto: "package" },
   { id: "S-04", name: "Pilih Frame", route: "/frame", upto: "paid" },
@@ -44,18 +39,13 @@ const JUMPS: Jump[] = [
   { id: "S-07", name: "Edit (Filter & Frame)", route: "/edit", upto: "photos" },
   { id: "S-08", name: "Mencetak", route: "/cetak", upto: "photos" },
   { id: "S-09", name: "Selesai & QR", route: "/selesai", upto: "printed" },
-  { id: "E-01", name: "Kamera tidak terdeteksi", route: "/foto", upto: "shooting", cameraFail: true },
-  { id: "E-02", name: "Waktu Foto habis di Foto", route: "/foto", upto: "shooting", secondsLeft: 3 },
-  { id: "E-02b", name: "Waktu Foto habis di Edit", route: "/edit", upto: "photos", secondsLeft: 3 },
-  { id: "E-03", name: "Foto hilang setelah refresh", route: "/foto", upto: "shooting", dropPhotos: true },
 ];
 
 const ORDER = ["none", "package", "paid", "frame", "shooting", "photos", "printed"] as const;
 
-/** Waktu mulai Waktu Foto agar tersisa `secondsLeft` detik (tanpa nilai: mulai sekarang). Dipanggil dari handler klik. */
-function startedAt(durationSec: number, secondsLeft?: number): number {
-  const elapsed = secondsLeft === undefined ? 0 : durationSec - secondsLeft;
-  return Date.now() - elapsed * 1000;
+/** Waktu Foto mulai sekarang. Dipanggil dari handler klik, bukan saat render. */
+function now(): number {
+  return Date.now();
 }
 
 /** Menu demo tersembunyi di pojok: hanya untuk review, bukan bagian alur customer. */
@@ -75,9 +65,9 @@ export function DemoMenu() {
     const level = ORDER.indexOf(j.upto);
     const pkg = getPackage(DEMO_PACKAGE)!;
     const frame = getFrame(DEMO_FRAME)!;
-    const slotCount = frame.slots.length;
+    const slotCount = photoCount(frame);
 
-    demoStore.set({ cameraFail: !!j.cameraFail, jumpTo: j.route });
+    demoStore.set({ jumpTo: j.route });
     clearSession();
 
     const patch: Partial<SessionChoices> = {};
@@ -85,12 +75,12 @@ export function DemoMenu() {
     if (level >= 2) patch.paid = true;
     if (level >= 3) patch.frameId = frame.id;
     if (level >= 4) {
-      patch.photoStartedAt = startedAt(pkg.sessionDurationSec, j.secondsLeft);
+      patch.photoStartedAt = now();
     }
     if (level >= 6) patch.printed = true;
     updateChoices(patch);
 
-    if (level >= 4) resetPhotos(j.dropPhotos ? 0 : slotCount);
+    if (level >= 4) resetPhotos(slotCount);
     if (level >= 5) for (let i = 0; i < slotCount; i++) setPhoto(i, makeSamplePhoto(i));
 
     setOpen(false);

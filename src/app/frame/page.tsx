@@ -9,7 +9,7 @@ import { StepShell } from "@/components/step-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardTitle } from "@/components/ui/card";
-import { frames, type Frame } from "@/data";
+import { framesForPackage, getPackage, photoCount, type Frame } from "@/data";
 import { cn } from "@/lib/utils";
 import { useSession } from "@/session";
 import { useFlowGuard } from "../_flow/use-flow-guard";
@@ -19,13 +19,14 @@ const PER_PAGE = 4;
 /** Geser horizontal minimal agar dianggap swipe, dalam piksel. */
 const SWIPE_PX = 60;
 
-const pageCount = Math.ceil(frames.length / PER_PAGE);
-
 // S-04 Pilih Frame (US-04): carousel 4 kartu, panah kiri/kanan, titik halaman.
 export default function FramePage() {
   const allowed = useFlowGuard("/frame");
   const router = useRouter();
   const { choices, updateChoices } = useSession();
+  // Hanya frame yang cocok dengan format cetak Paket (mis. Paket strip 1x4 hanya frame strip).
+  const frames = framesForPackage(getPackage(choices.packageId));
+  const pageCount = Math.ceil(frames.length / PER_PAGE);
   const [page, setPage] = useState(() => {
     const i = frames.findIndex((f) => f.id === choices.frameId);
     return i < 0 ? 0 : Math.floor(i / PER_PAGE);
@@ -51,6 +52,20 @@ export default function FramePage() {
   }
 
   const visible = frames.slice(page * PER_PAGE, page * PER_PAGE + PER_PAGE);
+
+  // Paket yang format cetaknya belum punya frame sama sekali.
+  if (frames.length === 0) {
+    return (
+      <StepShell>
+        <div className="flex flex-1 flex-col">
+          <h1 className="type-title">Pilih Frame</h1>
+          <p className="mt-8 flex flex-1 items-center justify-center text-xl text-muted-foreground">
+            Belum ada frame untuk paket ini.
+          </p>
+        </div>
+      </StepShell>
+    );
+  }
 
   return (
     <StepShell>
@@ -106,7 +121,7 @@ export default function FramePage() {
                       type="button"
                       role="radio"
                       aria-checked={selected}
-                      aria-label={`${frame.name}, ${frame.slots.length} foto`}
+                      aria-label={`${frame.name}, ${photoCount(frame)} foto`}
                       onClick={() => choose(frame)}
                       className="rounded-xl text-left transition-transform outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98]"
                     >
@@ -117,7 +132,7 @@ export default function FramePage() {
                         <CardFooter className="justify-between gap-2">
                           <div>
                             <CardTitle>{frame.name}</CardTitle>
-                            <CardDescription>{frame.slots.length} foto</CardDescription>
+                            <CardDescription>{photoCount(frame)} foto</CardDescription>
                           </div>
                           {selected && <Badge>Dipilih</Badge>}
                         </CardFooter>
@@ -162,14 +177,16 @@ export default function FramePage() {
 /** Tombol panah di sisi carousel. */
 function Arrow({ side, disabled, onClick }: { side: "left" | "right"; disabled: boolean; onClick: () => void }) {
   return (
+    // Target sentuh kiosk: 80px, terisi gelap agar terbaca dari jarak lengan.
+    // Saat tidak bisa ditekan, hampir hilang supaya jelas arah mana yang masih ada frame-nya.
     <Button
-      variant="outline"
-      size="icon-lg"
+      variant="default"
       aria-label={side === "left" ? "Frame sebelumnya" : "Frame berikutnya"}
       disabled={disabled}
       onClick={onClick}
+      className="size-20 rounded-full shadow-md active:scale-95 disabled:opacity-15 disabled:shadow-none [&_svg:not([class*='size-'])]:size-10"
     >
-      {side === "left" ? <ChevronLeft /> : <ChevronRight />}
+      {side === "left" ? <ChevronLeft strokeWidth={2.5} /> : <ChevronRight strokeWidth={2.5} />}
     </Button>
   );
 }

@@ -2,7 +2,6 @@
 import { useSyncExternalStore } from "react";
 
 type DemoState = {
-  cameraFail: boolean;
   /**
    * Rute tujuan lompatan demo yang sedang berjalan. Selama terisi, guard halaman lain tidak
    * mengalihkan, karena data Sesi sedang diganti sebelum navigasi selesai.
@@ -10,7 +9,7 @@ type DemoState = {
   jumpTo: string | null;
 };
 
-let state: DemoState = { cameraFail: false, jumpTo: null };
+let state: DemoState = { jumpTo: null };
 const listeners = new Set<() => void>();
 
 export const demoStore = {
