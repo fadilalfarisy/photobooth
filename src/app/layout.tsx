@@ -27,11 +27,12 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
+  themeColor: "#30050E",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="id" className={cn("h-full font-sans antialiased", instrumentSerif.variable, interTight.variable)}>
+    <html lang="id" className={cn("dark h-full font-sans antialiased", instrumentSerif.variable, interTight.variable)}>
       <body className="flex min-h-full flex-col">
         <SessionProvider>
           <MotionProvider>
